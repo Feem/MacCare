@@ -1,0 +1,8 @@
+.DS_Store
+dist/
+.build/
+.swiftpm/
+CareChecks-*/
+MacCareUI-*/
+*.xcuserstate
+xcuserdata/
