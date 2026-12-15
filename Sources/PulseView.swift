@@ -77,7 +77,7 @@ struct MonitorView: View {
                 VStack(alignment:.leading,spacing:4) {
                     Text(processes ? "只列可读取的进程。辅助进程和系统服务仅供查看，退出请在应用排行中操作。"
                          : "按应用及可识别的子进程合计。点应用名查看明细，点「退出」后还需确认。")
-                    Text("CPU 100% 表示占满一个核心。内存为常驻内存合计，可能重复计算共享页。")
+                    Text("CPU 100% 表示占满一个核心。常驻内存（RSS）不含已压缩的部分，应用合计可能重复计算共享页。")
                 }.font(.system(size:11.5)).foregroundStyle(muted)
             }
         }
@@ -142,7 +142,7 @@ struct MonitorView: View {
             VStack(alignment:.leading,spacing:11) {
                 HStack(spacing:7) {
                     Image(systemName:isCPU ? "cpu" : "memorychip")
-                    Text(kind.rawValue + " 占用最高").font(.system(size:13,weight:.medium))
+                    Text(isCPU ? "CPU 占用最高" : "常驻内存占用最高").font(.system(size:13,weight:.medium))
                     Spacer()
                     if active { Image(systemName:"arrow.down").font(.caption.bold()) }
                 }.foregroundStyle(accent)
@@ -169,7 +169,7 @@ struct MonitorView: View {
                 Text((processes ? "进程" : "应用") + " · \(visible.count)").padding(.leading,4)
                 Spacer()
                 Text("CPU").frame(width:81,alignment:.trailing)
-                Text("内存").frame(width:92,alignment:.trailing)
+                Text("内存 (RSS)").frame(width:92,alignment:.trailing)
                 Text(processes ? "PID" : "操作").frame(width:77,alignment:.center)
             }.font(.callout.weight(.medium)).foregroundStyle(muted).padding(.horizontal,15).frame(height:36)
             Divider()

@@ -16,6 +16,7 @@ struct Run {
         quitChecks(); print("PASS  graceful quit eligibility")
         try scanChecks(fixture("cache")); print("PASS  cache rules / limits / symlinks")
         try fileChecks(fixture("files")); print("PASS  file, duplicate, and app inventory")
+        try dateChecks(fixture("dates")); print("PASS  file dates / missing usage / replaced items / folders")
         try trashChecks(fixture("trash")); print("PASS  move / preserve / restore / collision")
     }
 }

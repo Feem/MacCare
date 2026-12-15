@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 TEMP="$(mktemp -d "${TMPDIR:-/tmp}/light-build.XXXXXXXX")"
 OPTIONS=(-module-cache-path "${TMPDIR:-/tmp}/LightMacModuleCache" -target arm64-apple-macosx14.0 -swift-version 5)
-swiftc "${OPTIONS[@]}" Sources/{Models,Scan,FileScan,Trash,PulseModels,PulseSample,PulseQuit}.swift Tests/*.swift -o "$TEMP/checks"
+swiftc "${OPTIONS[@]}" Sources/{Models,Scan,FileScan,FileDates,Trash,PulseModels,PulseSample,PulseQuit}.swift Tests/*.swift -o "$TEMP/checks"
 "$TEMP/checks"
 if [[ "${1:-}" == "test" ]]; then exit 0; fi
 if [[ "${1:-}" == "icon" ]]; then
@@ -20,7 +20,8 @@ plutil -lint "$APP/Contents/Info.plist"
 swiftc "${OPTIONS[@]}" -O -whole-module-optimization Sources/*.swift -o "$APP/Contents/MacOS/MacCare"
 codesign --force --sign - --identifier local.maccare.qingli "$APP"
 codesign --verify --strict "$APP"
-OUT="dist/1.1"
+VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' BuildTools/Info.plist)"
+OUT="dist/$VERSION"
 mkdir -p "$OUT"
 if [[ -e "$OUT/轻理.app" ]]; then
   mv "$OUT/轻理.app" "$TEMP/previous.app"

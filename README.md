@@ -1,12 +1,12 @@
-# 轻理 1.1 · Mac 本地工具箱
+# 轻理 1.2 · Mac 本地工具箱
 
 轻理是一款使用 SwiftUI 构建的本地 Mac 工具箱，提供应用资源排行、系统监控、可预览的文件清理与恢复。支持 Apple 芯片、macOS 14 或更高版本，无需联网或安装后台服务。
 
 ## 安装
 
-从 [GitHub Releases](https://github.com/Feem/MacCare/releases) 下载 `MacCare-1.1-arm64.dmg`。退出旧版，打开磁盘映像，把“轻理”拖到 Applications，等复制完成后推出映像，从“应用程序”启动。
+从 [GitHub Releases](https://github.com/Feem/MacCare/releases) 下载 `MacCare-1.2-arm64.dmg`。退出旧版，打开磁盘映像，把“轻理”拖到 Applications，等复制完成后推出映像，从“应用程序”启动。
 
-1.1 使用本地临时签名，未经 Apple 公证。如果 macOS 阻止打开，可按本文末尾的步骤从源码构建。若要验证下载，先把同名的 `.sha256` 文件和 DMG 放在同一个目录，在该目录运行 `shasum -a 256 -c MacCare-1.1-arm64.dmg.sha256`。
+1.2 使用本地临时签名，未经 Apple 公证。如果 macOS 阻止打开，可按本文末尾的步骤从源码构建。若要验证下载，先把同名的 `.sha256` 文件和 DMG 放在同一个目录，在该目录运行 `shasum -a 256 -c MacCare-1.2-arm64.dmg.sha256`。
 
 ## 查找占用 CPU 或内存的软件
 
@@ -22,13 +22,15 @@
 
 ### 如何与活动监视器对照
 
-请先切到“进程明细”，找到相同 PID，再比较同一时刻的数据。“应用排行”会合并子进程，“进程明细”逐个列出。两种视图在 1.1 版都显示常驻内存 RSS，和 macOS 活动监视器“内存”列的内存占用量（footprint）口径不同。压缩或换出的脏页可能计入后者，常驻的可丢弃干净页则可能只计入 RSS，二者不能直接相减推算可释放空间。参见 [Apple 对 footprint 与 resident size 的说明](https://developer.apple.com/videos/play/wwdc2022/10106/)。
+请先切到“进程明细”，找到相同 PID，再比较同一时刻的数据。“应用排行”会合并子进程，“进程明细”逐个列出。两种视图在 1.2 版都显示常驻内存 RSS，和 macOS 活动监视器“内存”列的内存占用量（footprint）口径不同。压缩或换出的脏页可能计入后者，常驻的可丢弃干净页则可能只计入 RSS，二者不能直接相减推算可释放空间。参见 [Apple 对 footprint 与 resident size 的说明](https://developer.apple.com/videos/play/wwdc2022/10106/)。
 
 ## 清理文件
 
+扫描结果和移到废纸篓前的确认清单都会显示最后修改、创建和上次打开时间（本地时间，精确到分钟）。文件夹和应用包的日期属于目录本身。上次打开时间取自 [macOS 的 Spotlight 使用记录](https://developer.apple.com/library/archive/documentation/CoreServices/Reference/MetadataAttributesRef/Reference/CommonAttrs.html)（`kMDItemLastUsedDate`）。系统未返回使用时间，或时间与最后修改完全相同且缺少使用记录佐证时，显示“无记录”。这不代表从未使用过。轻理不会用扫描或读取内容产生的文件访问时间来替代。
+
 1. 选择“智能呵护”并点击“快速扫描”。这一步只列出候选项目，默认全部不勾选。
 2. 按分类、名称或路径筛选。点击行末的文件夹图标，在访达中确认内容。勾选整目录意味着会移动其中的所有文件。缓存可能需要重新下载，请先退出相关应用。
-3. 点“检查所选项”，核对完整路径。切换筛选条件不会取消之前的勾选。确认后才会移到废纸篓，应用不会自动清空废纸篓。
+3. 点“检查所选项”，核对完整路径、大小和时间。切换筛选条件不会取消之前的勾选。确认后才会移到废纸篓，应用不会自动清空废纸篓。
 4. 如需恢复，打开“清理记录”并点“放回原处”。原目录已变化、原位置重名、来自外置卷或没有权限时，请到访达的废纸篓中手动处理。清空废纸篓后无法通过轻理恢复。
 
 ## 功能范围
@@ -65,6 +67,6 @@ cd MacCare
 ./package.sh
 ```
 
-测试使用独立临时样本及模拟废纸篓。重新构建前请退出旧版本。产物位于 dist/1.1，常规构建复用已生成的图标，执行 `./build.sh icon` 可重新生成。历史文件位于 `~/Library/Application Support/local.maccare.qingli/history.json`。
+测试使用独立临时样本及模拟废纸篓。重新构建前请退出旧版本。产物位于 dist/1.2，常规构建复用已生成的图标，执行 `./build.sh icon` 可重新生成。历史文件位于 `~/Library/Application Support/local.maccare.qingli/history.json`。
 
 本工具的扫描范围、保留规则和交互由项目独立设计。例如快速扫描包含指定 AI 工具缓存，所有类别都由用户主动勾选。未包含恶意软件查杀、系统级维护、自动升级其他应用或清理 iOS 备份。

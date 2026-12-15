@@ -1,5 +1,68 @@
 import SwiftUI
 
+// Keep Spotlight lookups off the UI thread and bound concurrent work while scrolling.
+private actor FileDateReader {
+    static let shared = FileDateReader()
+
+    func read(_ item: Candidate) -> FileDates? {
+        guard !Task.isCancelled else { return nil }
+        return FileDates.read(item)
+    }
+}
+
+private struct FileDateStrip: View {
+    let item: Candidate
+    @State private var dates: FileDates?
+    @State private var unavailable = false
+
+    private static let clock: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = .autoupdatingCurrent
+        formatter.dateFormat = "yyyy-MM-dd HH:mm"
+        return formatter
+    }()
+
+    var body: some View {
+        Group {
+            if unavailable {
+                Text("项目已变化或无法读取，请重新扫描").foregroundStyle(.orange)
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    fields(compact: false)
+                    fields(compact: true)
+                }
+            }
+        }
+        .font(.system(size: 11)).foregroundStyle(muted)
+        .help((item.stamp.folder ? "日期属于文件夹本身。" : "") +
+              "上次打开取自 macOS 使用记录。无记录也可能是该项目未被索引。")
+        .task(id: item, priority: .utility) {
+            let result = await FileDateReader.shared.read(item)
+            guard !Task.isCancelled else { return }
+            dates = result
+            unavailable = result == nil
+        }
+    }
+
+    private func fields(compact: Bool) -> some View {
+        let layout = compact ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+                             : AnyLayout(HStackLayout(spacing: 4))
+        func field(_ label: String, _ value: Date?) -> some View {
+            layout {
+                Text(label)
+                Text(value.map(Self.clock.string(from:)) ?? (dates == nil ? "读取中…" : "无记录"))
+                    .monospacedDigit().foregroundStyle(value == nil ? muted : ink)
+            }.accessibilityElement(children: .combine)
+        }
+        return HStack(spacing: 15) {
+            field("最后修改", dates?.modified)
+            field("创建", dates?.created)
+            field("上次打开", dates?.lastOpened)
+        }
+    }
+}
+
 struct ResultsView: View {
     @ObservedObject var store: CareStore
     let report: ScanResult
@@ -81,6 +144,7 @@ struct ResultsView: View {
                 if item.category != .large && item.category != .duplicates {
                     Text(item.detail).font(.caption).foregroundStyle(muted).lineLimit(1)
                 }
+                FileDateStrip(item: item)
             }.help(item.id).contextMenu {
                 Button("复制路径") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(item.id,forType:.string) }
                 Button("在访达中显示") { store.reveal(item.url) }
@@ -107,8 +171,11 @@ struct ReviewView: View {
             ScrollView {
                 LazyVStack(alignment:.leading,spacing:10) {
                     ForEach(store.picked) { item in
-                        Text(item.id).textSelection(.enabled).font(.callout).fixedSize(horizontal:false,vertical:true)
-                        Text(item.category.title + " · " + human(item.bytes)).font(.caption).foregroundStyle(muted)
+                        VStack(alignment: .leading, spacing: 5) {
+                            Text(item.id).textSelection(.enabled).font(.callout).fixedSize(horizontal:false,vertical:true)
+                            Text(item.category.title + " · " + human(item.bytes)).font(.caption).foregroundStyle(muted)
+                            FileDateStrip(item: item)
+                        }
                         Divider()
                     }
                 }.padding(14)
